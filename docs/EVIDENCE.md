@@ -211,3 +211,84 @@ Server running at http://localhost:8080
 - **`/` stays `text/plain`.** `res.send()` of a string would make it `text/html`, so `res.type('text')` keeps the Lecture 1 behaviour. `/demo` (HTML) and `/api/health` (JSON) now rely on `res.send()`'s automatic Content-Type.
 - **`X-Middleware-Trace` header** on `/api/movies` responses, so the middleware order can be seen in Postman and tested automatically. It shows that middleware can change the request and response objects, as the lecture's definition says.
 - No error-handling middleware yet. If a handler threw, Express's own default handler would answer 500.
+
+## Lectures 3-11: integrated app (2026-11-28)
+
+**Environment:** Linux cloud workspace, Node.js v22.23.5, MongoDB via mongodb-memory-server (replica set). Tested commit: `cb51d53` plus this evidence update.
+
+### API tests (`npm test`)
+
+```
+  ok 1 - health, hello, demo page
+  ok 2 - 404 JSON under /api and 405 with Allow header
+  ok 3 - movies router keeps the Lecture 2 middleware trace
+ok 1 - Lecture 1-2 routes kept
+  ok 1 - lists movies, filters, shows by theatre, seat map
+  ok 2 - a sold-out show is reported as sold out
+  ok 3 - rejects NoSQL operator injection in query and body
+ok 2 - Browsing without an account
+  ok 1 - register, login, current user; password is hashed and never returned
+  ok 2 - short password and bad email are rejected
+ok 3 - Authentication
+  ok 1 - no token -> 401, normal user -> 403, forged isAdmin claim -> 401
+  ok 2 - admin can create, patch and delete a movie; demo admin cannot delete sample data
+ok 4 - Admin actions are protected on the server
+  ok 1 - apply -> pending -> cannot add shows -> admin approves -> add show; others cannot manage it
+  ok 2 - demo admin cannot take a seeded cinema offline
+ok 5 - Theatre partner flow
+  ok 1 - 20 people grabbing the same seat at once: exactly one wins
+  ok 2 - overlapping multi-seat requests never share a seat
+  ok 3 - invalid seats, too many seats, and already-booked seats are refused
+  ok 4 - price is computed by the server
+ok 6 - Seat holds
+  ok 1 - success -> confirmed; repeated verify and double click are idempotent
+  ok 2 - confirmation requires a paid session: unpaid verify does not confirm
+  ok 3 - failed payment keeps the hold; retry opens a new attempt and succeeds
+  ok 4 - cancelled checkout releases the seats for others
+  ok 5 - expired hold: checkout refused, seats free again; late payment for taken seats is refunded
+  ok 6 - someone else's booking is invisible and cannot be paid or verified
+ok 7 - Payment outcomes (simulated provider, same server-side verification path as Stripe)
+  ok 1 - rejects bad signatures, confirms once, ignores the duplicate delivery
+ok 8 - Stripe mode: webhook signature and duplicate events
+# tests 23
+# pass 23
+# fail 0
+```
+
+### Smoke checks (`npm run verify`)
+
+```
+PASS  GET    /hello                                   -> 200 | text/plain; charset=utf-8
+PASS  GET    /demo                                    -> 200 | text/html; charset=utf-8
+PASS  GET    /api/health                              -> 200 | application/json; charset=utf-8
+PASS  GET    /api/does-not-exist                      -> 404 | application/json; charset=utf-8
+PASS  POST   /api/health                              -> 405 | application/json; charset=utf-8 | Allow: GET, HEAD
+PASS  DELETE /hello                                   -> 405 | text/plain; charset=utf-8 | Allow: GET, HEAD
+PASS  GET    /api/movies                              -> 200 | application/json; charset=utf-8
+PASS  POST   /api/movies                              -> 401 | application/json; charset=utf-8
+PASS  GET    /api/movies/000000000000000000000000     -> 404 | application/json; charset=utf-8
+PASS  GET    /api/movies/7                            -> 400 | application/json; charset=utf-8
+PASS  PUT    /api/movies/7                            -> 401 | application/json; charset=utf-8
+PASS  PATCH  /api/movies/7                            -> 401 | application/json; charset=utf-8
+PASS  DELETE /api/movies/7                            -> 401 | application/json; charset=utf-8
+PASS  DELETE /api/movies                              -> 405 | application/json; charset=utf-8 | Allow: GET, HEAD, POST
+PASS  POST   /api/movies/7                            -> 405 | application/json; charset=utf-8 | Allow: GET, HEAD, PUT, PATCH, DELETE
+PASS  GET    /api/movies/7/extra                      -> 404 | application/json; charset=utf-8
+PASS  GET    /api/theatres                            -> 200 | application/json; charset=utf-8
+PASS  GET    /api/payments/config                     -> 200 | application/json; charset=utf-8
+PASS  GET    /api/admin/theatres                      -> 401 | application/json; charset=utf-8
+PASS  GET    /api/bookings                            -> 401 | application/json; charset=utf-8
+PASS  POST   /api/demo/login                          -> 400 | application/json; charset=utf-8
+All 21 checks passed
+```
+
+### Browser walk-through (Playwright, Chromium)
+
+Run against a production build (`NODE_ENV=production`, React build served by Express) at 1366x900 and 390x844.
+All functional checks passed at both sizes: home without an account, no horizontal scroll, empty state, language
+filter, showtimes by theatre, keyboard seat selection, selection kept through sign-in, checkout breakdown and
+timer, labelled simulated payment, failed payment state, ticket after retry, back button after payment, viewer
+blocked from admin (UI and API), sold-out state, admin approves a theatre, partner adds a show. The console
+check flagged only the 403/409 responses that the script triggers on purpose; the check now ignores those.
+
+Deployed verification is recorded in the pull request once the Render service is live.
