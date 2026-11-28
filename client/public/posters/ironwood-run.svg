@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Ironwood Run poster (original artwork)">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14213d"/><stop offset="1" stop-color="#14213d" stop-opacity="0.82"/></linearGradient></defs>
+<rect width="400" height="600" fill="#14213d"/><rect width="400" height="600" fill="url(#g)"/>
+<rect x="-60" y="82.338" width="34" height="281.104" fill="#e5e5e5" fill-opacity="0.12" transform="rotate(-14 200 300)"/><rect x="10" y="81.594" width="34" height="287.936" fill="#e5e5e5" fill-opacity="0.12" transform="rotate(-14 200 300)"/><rect x="80" y="82.69200000000001" width="34" height="226.704" fill="#e5e5e5" fill-opacity="0.12" transform="rotate(-14 200 300)"/><rect x="150" y="87.858" width="34" height="217.008" fill="#fca311" fill-opacity="0.95" transform="rotate(-14 200 300)"/><rect x="220" y="77.382" width="34" height="228.448" fill="#e5e5e5" fill-opacity="0.12" transform="rotate(-14 200 300)"/><rect x="290" y="87.816" width="34" height="276.416" fill="#e5e5e5" fill-opacity="0.12" transform="rotate(-14 200 300)"/><rect x="360" y="97.314" width="34" height="339.2" fill="#e5e5e5" fill-opacity="0.12" transform="rotate(-14 200 300)"/>
+<rect x="0" y="454" width="400" height="146" fill="#14213d" fill-opacity="0.72"/>
+<text x="28" y="530" font-family="Bricolage Grotesque, Arial Black, Arial, sans-serif" font-weight="800" font-size="46" fill="#e5e5e5">Ironwood Run</text>
+<text x="28" y="570" font-family="Arial, sans-serif" font-size="15" letter-spacing="1" fill="#fca311">Telugu  Action / Thriller</text>
+</svg>
